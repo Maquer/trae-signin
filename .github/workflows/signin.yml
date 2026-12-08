@@ -1,9 +1,11 @@
 name: TRAE 每日签到
 
 on:
-  schedule:
-    # 每天 00:00 UTC = 08:00 北京时间
-    - cron: '0 0 * * *'
+  # 2026-12-08 停用 cron：服务端已禁用两账号签到（主账号 10 月下旬、副账号 11-07），
+  # 连续 31 天签到成功=0。若签到恢复，取消下方注释即可。
+  # schedule:
+  #   # 每天 00:00 UTC = 08:00 北京时间
+  #   - cron: '0 0 * * *'
   workflow_dispatch: # 支持手动触发
 
 jobs:
@@ -62,6 +64,12 @@ jobs:
           fi
           if [ "${{ steps.result.outputs.fail }}" -gt 0 ] 2>/dev/null; then
             TITLE="⚠️ TRAE签到异常"
+          fi
+          # 2026-12-08 修：全禁用不计入异常，导致每天推绿色对勾假成功
+          if [ "${{ steps.result.outputs.disabled }}" -gt 0 ] 2>/dev/null \
+             && [ "${{ steps.result.outputs.ok }}" = "0" ] \
+             && [ "${{ steps.result.outputs.already }}" = "0" ]; then
+            TITLE="❌ TRAE签到被服务端禁用"
           fi
           # URL 编码
           TITLE_ENC=$(python3 -c "import urllib.parse; print(urllib.parse.quote('$TITLE'))")
